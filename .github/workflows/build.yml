@@ -29,7 +29,7 @@ jobs:
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
           export BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           export VERSION_NAME="0.0.0-dev.${GITHUB_RUN_NUMBER}"
-          scripts/build.sh
+          bash scripts/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: WeightDiary-debug-apk
