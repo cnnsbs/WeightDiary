@@ -1,0 +1,37 @@
+# 푸시·PR마다 빌드가 되는지 확인하고, 테스트용 APK(임시 디버그 키 서명)를 Artifacts로 올립니다.
+# Checks every push and pull request builds, and uploads a test APK signed with a throw-away debug key.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Check JavaScript syntax
+        run: for f in app/assets/*.js; do node --check "$f"; done
+      - name: Build debug-signed APK
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          export VERSION_NAME="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          ./scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WeightDiary-debug-apk
+          path: build/*.apk
+          retention-days: 14
