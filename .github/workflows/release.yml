@@ -64,7 +64,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./scripts/build.sh
+          scripts/build.sh
           cd build && sha256sum "WeightDiary-$VERSION_NAME.apk" > "WeightDiary-$VERSION_NAME.apk.sha256"
 
       - name: Publish GitHub Release
