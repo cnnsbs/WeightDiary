@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>체중일기</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar"><h1 id="title"></h1><span id="subtitle"></span></header>
+
+  <main>
+    <!-- 체중 입력 / Log -->
+    <section id="tab-entry" class="tab active">
+      <div class="card banner" id="backup-banner" hidden>
+        <div id="bb-text"></div>
+        <button class="btn primary" id="bb-make" data-i18n="makeMain"></button>
+      </div>
+      <div class="card entry-card">
+        <div class="date-row">
+          <button class="icon-btn" id="d-prev" data-i18n-aria="prevDay">‹</button>
+          <label class="date-label">
+            <span id="d-text"></span>
+            <input type="date" id="d-input">
+          </label>
+          <button class="icon-btn" id="d-next" data-i18n-aria="nextDay">›</button>
+        </div>
+        <div class="weight-row">
+          <button class="step-btn" id="w-minus">−</button>
+          <div class="weight-box">
+            <input id="w-input" inputmode="decimal" autocomplete="off" placeholder="0.0">
+            <span class="unit" id="w-unit">kg</span>
+          </div>
+          <button class="step-btn" id="w-plus">+</button>
+        </div>
+        <div class="entry-hint" id="entry-hint"></div>
+        <div class="toggle-row">
+          <button class="toggle ex" id="t-ex"><span class="dot"></span><span data-i18n="exercise"></span></button>
+          <button class="toggle al" id="t-al"><span class="dot"></span><span data-i18n="alcohol"></span></button>
+        </div>
+        <input id="m-input" class="memo" data-i18n-ph="memoPh" maxlength="200">
+        <div class="btn-row">
+          <button class="btn danger-ghost" id="e-del" data-i18n="del" hidden></button>
+          <button class="btn primary" id="e-save" data-i18n="save"></button>
+        </div>
+      </div>
+      <h2 class="section-title" data-i18n="recentRecords"></h2>
+      <div id="recent" class="list"></div>
+      <div id="recent-more" class="sentinel"></div>
+    </section>
+
+    <!-- 그래프 / Chart -->
+    <section id="tab-graph" class="tab">
+      <div class="card graph-card">
+        <div class="graph-head">
+          <button class="icon-btn" id="g-prev" data-i18n-aria="prev">‹</button>
+          <div class="g-range" id="g-range"></div>
+          <button class="icon-btn" id="g-next" data-i18n-aria="next">›</button>
+        </div>
+        <div class="seg small" id="g-span">
+          <button data-span="31" class="on" data-i18n="span1m"></button>
+          <button data-span="92" data-i18n="span3m"></button>
+          <button data-span="366" data-i18n="span1y"></button>
+        </div>
+        <div class="g-tip" id="g-tip"></div>
+        <div id="chart" class="chart"></div>
+        <div class="legend">
+          <span><i class="lg-w"></i><span data-i18n="lgWeight"></span></span>
+          <span><i class="lg-7"></i><span data-i18n="lg7"></span></span>
+          <span><i class="lg-30"></i><span data-i18n="lg30"></span></span>
+          <span><i class="lg-t"></i><span data-i18n="lgTarget"></span></span>
+        </div>
+        <div id="bars" class="chart bars"></div>
+        <div class="g-summary" id="g-summary"></div>
+      </div>
+    </section>
+
+    <!-- 통계 / Stats -->
+    <section id="tab-stats" class="tab">
+      <div class="seg" id="s-period">
+        <button data-p="week" class="on" data-i18n="week"></button>
+        <button data-p="month" data-i18n="month"></button>
+        <button data-p="year" data-i18n="year"></button>
+      </div>
+      <div class="card table-card">
+        <table class="stats">
+          <thead><tr><th data-i18n="thPeriod"></th><th data-i18n="thAvg"></th><th data-i18n="thChange"></th><th data-i18n="thEx"></th><th data-i18n="thAl"></th></tr></thead>
+          <tbody id="s-body"></tbody>
+        </table>
+        <div id="s-more" class="sentinel"></div>
+        <p class="note" data-i18n="statsNote"></p>
+      </div>
+    </section>
+
+    <!-- 내 정보 / Profile -->
+    <section id="tab-info" class="tab">
+      <div class="card form-card">
+        <div class="field"><label for="p-height" data-i18n="height"></label><div class="inp"><input id="p-height" inputmode="decimal"><span id="p-hunit">cm</span></div></div>
+        <div class="field"><label for="p-age" data-i18n="age"></label><div class="inp"><input id="p-age" inputmode="numeric"><span data-i18n="ageUnit"></span></div></div>
+        <div class="field"><label data-i18n="sex"></label>
+          <div class="seg small" id="p-sex"><button data-s="M" data-i18n="male"></button><button data-s="F" data-i18n="female"></button></div>
+        </div>
+        <div class="field"><label for="p-target" data-i18n="targetWeight"></label><div class="inp"><input id="p-target" inputmode="decimal"><span class="wu">kg</span></div></div>
+      </div>
+      <div id="info-cards"></div>
+      <p class="note" data-i18n-html="infoNote"></p>
+    </section>
+
+    <!-- 설정 / Settings -->
+    <section id="tab-settings" class="tab">
+      <h2 class="section-title" data-i18n="language"></h2>
+      <div class="card">
+        <div class="seg small" id="lang-seg" style="margin:0"><button data-lang="ko">한국어</button><button data-lang="en">English</button></div>
+      </div>
+
+      <h2 class="section-title" data-i18n="units"></h2>
+      <div class="card">
+        <div class="field"><label data-i18n="weight"></label><div class="seg small" id="u-w"><button data-u="kg">kg</button><button data-u="lb">lb</button></div></div>
+        <div class="field"><label data-i18n="height"></label><div class="seg small" id="u-h"><button data-u="cm">cm</button><button data-u="in">inch</button></div></div>
+      </div>
+
+      <h2 class="section-title" data-i18n="driveTitle"></h2>
+      <div class="card">
+        <div class="status" id="drive-status"></div>
+        <div id="drive-linked">
+          <label class="switch-row"><span data-i18n="autoBackup"></span><input type="checkbox" id="auto-backup"><i></i></label>
+          <div class="btn-col">
+            <button class="btn primary" id="b-backup"></button>
+            <button class="btn" id="b-restore-linked" data-i18n="restoreLinked"></button>
+            <button class="btn ghost" id="b-unlink" data-i18n="unlink"></button>
+          </div>
+        </div>
+        <div id="drive-unlinked">
+          <p class="help" data-i18n-html="driveHelp"></p>
+          <div class="btn-col">
+            <button class="btn primary" id="b-link-new" data-i18n="linkNew"></button>
+            <button class="btn" id="b-link-existing" data-i18n="linkExisting"></button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" data-i18n="snapTitle"></h2>
+      <div class="card">
+        <label class="switch-row"><span data-i18n="snapAsk"></span><input type="checkbox" id="snap-on"><i></i></label>
+        <p class="help" id="snap-help"></p>
+        <div class="status" id="snap-status"></div>
+        <div class="btn-col"><button class="btn" id="snap-make"></button></div>
+      </div>
+
+      <h2 class="section-title" data-i18n="ioTitle"></h2>
+      <div class="card">
+        <p class="help" data-i18n="ioHelp"></p>
+        <div class="btn-col">
+          <button class="btn" id="b-download" data-i18n="download"></button>
+          <button class="btn" id="b-saveas" data-i18n="saveAs"></button>
+          <button class="btn" id="b-import" data-i18n="importFile"></button>
+        </div>
+      </div>
+
+      <h2 class="section-title" data-i18n="dataTitle"></h2>
+      <div class="card">
+        <div class="status" id="data-status"></div>
+        <div class="btn-col"><button class="btn danger-ghost" id="b-wipe" data-i18n="wipe"></button></div>
+      </div>
+      <p class="note center"><span data-i18n="footer"></span> <span id="app-version"></span></p>
+      <input type="file" id="file-input" accept=".csv,.txt,.json,*/*" hidden>
+    </section>
+  </main>
+
+  <nav id="tabbar">
+    <button data-tab="entry" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="tabEntry"></span></button>
+    <button data-tab="graph"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 3"/></svg><span data-i18n="tabGraph"></span></button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span data-i18n="tabStats"></span></button>
+    <button data-tab="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="tabInfo"></span></button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-i18n="tabSettings"></span></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <div id="modal-btns" class="btn-col"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
